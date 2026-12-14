@@ -1,0 +1,20 @@
+// Example CI build only. No SSH, remote deployment, or real credentials.
+pipeline {
+    agent any
+    stages {
+        stage('Backend build') {
+            steps {
+                dir('backend/business') {
+                    sh 'chmod +x gradlew && ./gradlew bootJar --no-daemon'
+                }
+            }
+        }
+        stage('Frontend build') {
+            steps {
+                dir('frontend') {
+                    sh 'npm ci && npm run build'
+                }
+            }
+        }
+    }
+}

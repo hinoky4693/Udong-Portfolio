@@ -8,6 +8,7 @@
 *.jks
 *.sql
 *.log
+
 # Build outputs
 .gradle/
 build/
