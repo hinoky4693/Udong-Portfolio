@@ -1,0 +1,18 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.sql
+*.log
+# Build outputs
+.gradle/
+build/
+target/
+node_modules/
+dist/
+.idea/
+.DS_Store
