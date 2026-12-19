@@ -58,7 +58,20 @@ flowchart LR
 | GLOBAL | 동아리 (club_id) |
 | EVENT | 행사 (event_id) |
 
-동아리와 행사에 대응하는 채팅방을 같은 모델로 관리하기 위해 type과 targetId를 구분했습니다. 초기 채팅방 생성 로직에서 동일한 대상의 방이 존재하는지 확인하고, DB에도 두 컬럼의 복합 유니크 제약조건을 적용했습니다. 방을 생성할 때 생성자를 멤버로 등록하는 처리도 함께 구현했습니다.
+동아리 17번과 행사 17번은 서로 다른 방을 사용합니다. 같은 행사에 방이 두 개 생기는 것은 막아야 하므로 채팅방 유형과 대상 ID를 함께 사용했습니다.
+
+서비스에서 먼저 기존 방을 조회합니다. 두 요청이 모두 조회를 통과할 수 있어 JPA 엔티티에도 복합 유니크 제약을 선언했습니다.
+
+```java
+@UniqueConstraint(
+    name = "uk_room_type_target",
+    columnNames = {"type", "target_id"}
+)
+```
+
+포트폴리오 제작 시 SQLite에서 두 열과 제약조건을 재현했습니다. GLOBAL 17, EVENT 17, EVENT 17, EVENT 18을 순서대로 삽입했을 때 세 번째 입력만 거부됐습니다. MySQL 환경의 동시 요청 검증은 포함하지 않았습니다.
+
+[비교 결과와 재현 SQL](https://github.com/hinoky4693/hinoky4693/blob/main/docs/chatroom-unique-constraint.md)
 
 [ChatRoomService](backend/business/src/main/java/com/udong/backend/chat/service/ChatRoomService.java) / [ChatRoom](backend/business/src/main/java/com/udong/backend/chat/entity/ChatRoom.java)
 
@@ -67,6 +80,8 @@ flowchart LR
 공유 캘린더를 구현하고 API와 연동했습니다. 행사 참여 처리에서 ChatRoomService가 반환한 roomId를 EventJoinRes에 포함해, 사용자가 일정 화면에서 해당 채팅방으로 바로 이동할 수 있도록 연결했습니다.
 
 [EventJoinService](backend/business/src/main/java/com/udong/backend/calendar/service/EventJoinService.java) / [Calendar](frontend/src/pages/Calendar.tsx)
+
+참여 응답의 `roomId`는 캘린더에서 `focusChatId`로 임시 저장합니다. 사용자가 이동을 선택하면 [채팅 화면](https://github.com/hinoky4693/Udong-Portfolio/blob/main/frontend/src/pages/Chat.tsx#L334-L360)에서 방 목록을 받은 후 해당 방을 선택하고 임시 값을 삭제합니다.
 
 ### 03. 실시간 메시지 처리 (팀 구현)
 
